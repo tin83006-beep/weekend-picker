@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>週末靈感抽籤</title>
+<style>
+body{margin:0;background:#fde7ef;color:#3b1f4e;font:17px/1.7 system-ui,"Microsoft JhengHei",sans-serif;text-align:center}
+main{max-width:560px;margin:auto;padding:32px 20px}
+h1{font-size:2.4rem;margin:0}
+#card{margin:24px 0;padding:56px 20px;background:#fff;border:4px solid #6b3fa0;border-radius:20px;font-size:1.8rem;font-weight:700}
+button{font:inherit;font-weight:700;margin:4px;padding:8px 22px;border:2px solid #6b3fa0;border-radius:30px;background:#6b3fa0;color:#fff;cursor:pointer}
+section{margin-top:32px;border-top:3px dotted #6b3fa0}
+</style>
+</head>
+<body>
+<main>
+<h1>週末靈感抽籤</h1>
+<p>不知道要做什麼？選一個心情，抽一支籤。</p>
+<div id="card" aria-live="polite">等你來抽</div>
+<button data-k="out">想出門</button><button data-k="in">想宅在家</button>
+<section>
+<h2>今日小挑戰</h2>
+<p id="task">讀取中…</p>
+<small id="time"></small>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ideas={
+out:["去河濱騎腳踏車","逛一間沒去過的書店","找一座步道走走","去市場吃早餐","看一場展覽"],
+in:["看一部一直想看的電影","煮一道新料理","整理房間的一個角落","畫一張圖","打電話給好久不見的朋友"]};
+let last;
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  const pool=ideas[b.dataset.k].filter(x=>x!==last);
+  last=pool[Math.floor(Math.random()*pool.length)];
+  $("card").textContent=last;
+});
+const tasks=["拍一張天空的照片","稱讚一個人","喝足夠的水","早睡半小時","寫下三件開心的事","離開手機一小時","走路時換一條路"];
+fetch("today.json",{cache:"no-store"})
+  .then(r=>{if(!r.ok)throw 0;return r.json()})
+  .then(d=>{$("task").textContent=tasks[d.day%tasks.length];$("time").textContent="自動更新時間："+d.updated})
+  .catch(()=>{$("task").textContent="部署到 GitHub Pages 後，這裡會顯示今日挑戰。"});
+</script>
+</body>
+</html>
